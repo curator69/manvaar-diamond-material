@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manvaar – Diamond Material System</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        background: #0a0a0f;
+        overflow: hidden;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #e8e8f0;
+      }
+
+      #canvas-container {
+        position: fixed;
+        inset: 0;
+      }
+
+      canvas {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+      }
+
+      /* ── Control Panel ─────────────────────────────────── */
+      #panel {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        width: 280px;
+        background: rgba(10, 10, 20, 0.88);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 16px;
+        z-index: 100;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,0.1) transparent;
+      }
+
+      #panel h2 {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #a8a8c8;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      #panel h2::before {
+        content: '';
+        display: block;
+        width: 8px;
+        height: 8px;
+        background: #6e6ef0;
+        border-radius: 50%;
+      }
+
+      .section-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #5a5a7a;
+        margin: 14px 0 8px;
+      }
+
+      /* Preset tabs */
+      .preset-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+
+      .preset-btn {
+        padding: 7px 8px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 8px;
+        color: #9090b0;
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .preset-btn:hover { background: rgba(255,255,255,0.08); color: #d0d0f0; }
+      .preset-btn.active {
+        background: rgba(110,110,240,0.2);
+        border-color: rgba(110,110,240,0.5);
+        color: #c0c0ff;
+      }
+
+      .preset-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* Sliders */
+      .slider-row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-bottom: 10px;
+      }
+
+      .slider-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #7878a0;
+      }
+
+      .slider-header span:last-child {
+        color: #b0b0d8;
+        font-variant-numeric: tabular-nums;
+        min-width: 36px;
+        text-align: right;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        height: 3px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: rgba(255,255,255,0.1);
+        border-radius: 2px;
+        outline: none;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 13px;
+        height: 13px;
+        background: #8080e8;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid #1a1a2e;
+        transition: background 0.15s;
+      }
+
+      input[type="range"]::-webkit-slider-thumb:hover { background: #a0a0ff; }
+
+      /* Environment buttons */
+      .env-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .env-btn {
+        padding: 8px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 8px;
+        color: #8080a8;
+        font-size: 10px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.15s;
+      }
+
+      .env-btn:hover { background: rgba(255,255,255,0.08); color: #c0c0e8; }
+      .env-btn.active {
+        background: rgba(80,160,200,0.15);
+        border-color: rgba(80,160,200,0.4);
+        color: #90d0f0;
+      }
+
+      /* View mode toggle */
+      .view-toggle {
+        display: flex;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .view-btn {
+        flex: 1;
+        padding: 8px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 8px;
+        color: #8080a8;
+        font-size: 11px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.15s;
+      }
+
+      .view-btn.active {
+        background: rgba(110,110,240,0.2);
+        border-color: rgba(110,110,240,0.4);
+        color: #c0c0ff;
+      }
+
+      /* Screenshot button */
+      #btn-screenshot {
+        width: 100%;
+        margin-top: 14px;
+        padding: 9px;
+        background: rgba(110,110,240,0.12);
+        border: 1px solid rgba(110,110,240,0.3);
+        border-radius: 8px;
+        color: #a0a0e8;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.15s;
+      }
+      #btn-screenshot:hover {
+        background: rgba(110,110,240,0.25);
+        color: #c8c8ff;
+      }
+      #btn-screenshot.captured {
+        background: rgba(60,180,100,0.2);
+        border-color: rgba(60,180,100,0.4);
+        color: #80e8a0;
+      }
+
+      /* Stats bar */
+      #stats {
+        position: fixed;
+        bottom: 16px;
+        left: 16px;
+        background: rgba(10,10,20,0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 11px;
+        color: #5a5a7a;
+        display: flex;
+        gap: 16px;
+        z-index: 100;
+      }
+
+      #stats span { font-variant-numeric: tabular-nums; }
+      #stats .val { color: #8888cc; }
+
+      /* Info label */
+      #info {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(10,10,20,0.7);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 11px;
+        color: #5a5a7a;
+        z-index: 100;
+        text-align: center;
+      }
+
+      /* Comparison labels */
+      .compare-label {
+        position: fixed;
+        bottom: 60px;
+        font-size: 10px;
+        color: #5a5a7a;
+        text-align: center;
+        z-index: 100;
+        pointer-events: none;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      #label-left  { left: 16.5%; transform: translateX(-50%); }
+      #label-mid   { left: 50%;   transform: translateX(-50%); }
+      #label-right { left: 83.5%; transform: translateX(-50%); }
+
+      .hidden { display: none !important; }
+
+      /* Scrollbar */
+      #panel::-webkit-scrollbar { width: 4px; }
+      #panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    </style>
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- Control Panel -->
+    <div id="panel">
+      <h2>Diamond Studio</h2>
+
+      <div class="section-label">Preset</div>
+      <div class="preset-grid">
+        <button class="preset-btn active" data-preset="colorless">
+          <span class="preset-dot" style="background:#f0f0ff;box-shadow:0 0 6px #a0a0ff"></span>
+          Colorless
+        </button>
+        <button class="preset-btn" data-preset="fancy-yellow">
+          <span class="preset-dot" style="background:#ffe066;box-shadow:0 0 6px #ffcc00"></span>
+          Fancy Yellow
+        </button>
+        <button class="preset-btn" data-preset="blue">
+          <span class="preset-dot" style="background:#4090ff;box-shadow:0 0 6px #2060ff"></span>
+          Blue
+        </button>
+        <button class="preset-btn" data-preset="pink">
+          <span class="preset-dot" style="background:#ff80c0;box-shadow:0 0 6px #ff40a0"></span>
+          Pink
+        </button>
+      </div>
+
+      <div class="section-label">Material Parameters</div>
+
+      <div class="slider-row">
+        <div class="slider-header"><span>IOR</span><span id="val-ior">2.42</span></div>
+        <input type="range" id="sl-ior" min="1.5" max="3.0" step="0.01" value="2.417">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header"><span>Dispersion (fire)</span><span id="val-dispersion">0.20</span></div>
+        <input type="range" id="sl-dispersion" min="0" max="1.0" step="0.01" value="0.20">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header"><span>Reflectivity</span><span id="val-reflectivity">1.00</span></div>
+        <input type="range" id="sl-reflectivity" min="0" max="1" step="0.01" value="1.0">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header"><span>Thickness</span><span id="val-thickness">1.50</span></div>
+        <input type="range" id="sl-thickness" min="0.1" max="5.0" step="0.05" value="1.5">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header"><span>Env Map Intensity</span><span id="val-envmap">2.50</span></div>
+        <input type="range" id="sl-envmap" min="0" max="5.0" step="0.1" value="2.5">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header"><span>Roughness</span><span id="val-roughness">0.00</span></div>
+        <input type="range" id="sl-roughness" min="0" max="0.3" step="0.005" value="0.0">
+      </div>
+
+      <div class="section-label">Environment</div>
+      <div class="env-grid">
+        <button class="env-btn active" data-env="studio">Studio</button>
+        <button class="env-btn" data-env="jewelry">Jewelry</button>
+        <button class="env-btn" data-env="outdoor">Outdoor</button>
+        <button class="env-btn" data-env="dark">Dark Room</button>
+      </div>
+
+      <div class="section-label">View Mode</div>
+      <div class="view-toggle">
+        <button class="view-btn active" data-view="single">Single</button>
+        <button class="view-btn" data-view="compare">Compare</button>
+      </div>
+
+      <button id="btn-screenshot">&#x1F4F7; Save Screenshot</button>
+    </div>
+
+    <!-- Comparison labels (shown only in compare mode) -->
+    <div class="compare-label hidden" id="label-left">Default GLB</div>
+    <div class="compare-label hidden" id="label-mid">Physical Material</div>
+    <div class="compare-label hidden" id="label-right">Diamond Engine</div>
+
+    <!-- Stats bar -->
+    <div id="stats">
+      <span>FPS <span class="val" id="fps">--</span></span>
+      <span>Draw Calls <span class="val" id="draws">--</span></span>
+      <span>Triangles <span class="val" id="tris">--</span></span>
+    </div>
+
+    <!-- Hint -->
+    <div id="info">Drag to orbit &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Right-drag to pan</div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

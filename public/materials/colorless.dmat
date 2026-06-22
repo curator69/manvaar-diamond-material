@@ -1,0 +1,13 @@
+{
+  "name": "Colorless Diamond (D-F Grade)",
+  "version": "1.0",
+  "color": "#ffffff",
+  "ior": 2.417,
+  "dispersion": 0.20,
+  "reflectivity": 1.00,
+  "envMapIntensity": 4.00,
+  "thickness": 1.50,
+  "absorptionFactor": 0.00,
+  "attenuationColor": "#ffffff",
+  "roughness": 0.00
+}

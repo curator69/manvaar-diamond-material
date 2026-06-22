@@ -1,0 +1,13 @@
+{
+  "name": "Pink Diamond (Argyle-inspired)",
+  "version": "1.0",
+  "color": "#ffb0d8",
+  "ior": 2.417,
+  "dispersion": 0.18,
+  "reflectivity": 0.95,
+  "envMapIntensity": 2.30,
+  "thickness": 1.40,
+  "absorptionFactor": 0.25,
+  "attenuationColor": "#ff60a0",
+  "roughness": 0.00
+}
